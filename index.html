@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel Data Corrector PRO (v0.5) — Desktop Spreadsheet Cleaning Utility</title>
+  <meta name="description" content="Clean, standardize, and repair messy Excel (.xlsx, .xls) and CSV spreadsheets offline on Windows in seconds with Excel Data Corrector PRO." />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              bgLight: '#F8FAFC',
+              bgDark: '#0F172A',
+              cardLight: '#FFFFFF',
+              cardDark: '#1E293B',
+              headerLight: '#EFF6FF',
+              borderLight: '#DBEAFE',
+              borderDark: '#334155',
+              blue: '#2563EB',
+              blueHover: '#1D4ED8',
+              blueAccentDark: '#60A5FA',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0F172A] dark:text-[#F8FAFC] font-sans antialiased transition-colors duration-200 selection:bg-[#2563EB] selection:text-white">
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="flex items-center gap-3 rounded-xl bg-[#0F172A] dark:bg-[#1E293B] text-white px-4 py-3 shadow-xl border border-[#2563EB]">
+      <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#2563EB] text-xs font-bold">✓</span>
+      <p id="toast-message" class="text-sm font-medium"></p>
+    </div>
+  </div>
+
+  <!-- 1. NAVBAR -->
+  <header class="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur border-b border-[#DBEAFE] dark:border-[#334155] transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-lg bg-[#2563EB] group-hover:bg-[#1D4ED8] transition-colors flex items-center justify-center text-white font-mono font-bold text-sm shadow-sm">
+          EDC
+        </div>
+        <div class="flex flex-col">
+          <span class="font-extrabold text-base tracking-tight text-[#0F172A] dark:text-white leading-none">
+            EDC PRO <span class="text-[#2563EB] dark:text-[#60A5FA] font-mono text-xs font-semibold">v0.5</span>
+          </span>
+          <span class="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">Excel Data Corrector</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-[#64748B] dark:text-[#94A3B8]">
+        <a href="#features" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Features (19)</a>
+        <a href="#pricing" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Free vs PRO</a>
+        <a href="#activate" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">How to Activate</a>
+        <a href="#download" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Download</a>
+      </nav>
+
+      <!-- Actions: Theme Toggle & Primary CTA -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Dark / Light Mode Toggle -->
+        <button id="theme-toggle" type="button" aria-label="Toggle Dark Mode"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-[#EFF6FF] dark:bg-[#0F172A] text-[#1D4ED8] dark:text-[#60A5FA] border border-[#DBEAFE] dark:border-[#334155] hover:bg-[#DBEAFE] dark:hover:bg-[#1E3A8A]/40 transition-colors">
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+          </svg>
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <span class="hidden sm:inline" id="theme-label">Dark Mode</span>
+        </button>
+
+        <!-- Primary CTA -->
+        <a href="https://github.com/ahmedEXE2013/EDC_0.5/releases/download/EDC/ExcelDataCorrectorPRO_Setup.exe"
+          download="ExcelDataCorrectorPRO_Setup.exe"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-sm transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+          </svg>
+          <span>Download Installer</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. HERO SECTION -->
+  <section class="pt-14 pb-16 sm:pt-20 sm:pb-24 px-4 sm:px-6 lg:px-8 border-b border-[#DBEAFE] dark:border-[#334155]">
+    <div class="max-w-4xl mx-auto text-center space-y-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EFF6FF] dark:bg-[#1E293B] border border-[#DBEAFE] dark:border-[#334155] text-[#1D4ED8] dark:text-[#60A5FA] text-xs font-bold">
+        <span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+        <span>Windows Desktop Utility • 100% Offline Processing</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-[1.15]">
+        Clean, Standardize &amp; Repair Messy Excel Spreadsheets in Seconds
+      </h1>
+
+      <p class="max-w-2xl mx-auto text-base sm:text-lg text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
+        Built specifically for Windows with Python, Pandas, and Openpyxl. Process <strong class="text-[#0F172A] dark:text-white font-semibold">30,000+ rows</strong> locally on your PC without uploading sensitive spreadsheets to the cloud—while keeping your original file completely untouched.
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
+        <a href="https://github.com/ahmedEXE2013/EDC_0.5/releases/download/EDC/ExcelDataCorrectorPRO_Setup.exe"
+          download="ExcelDataCorrectorPRO_Setup.exe"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm sm:text-base shadow-md transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+          </svg>
+          <span>Download EDC Setup (Windows)</span>
+        </a>
+
+        <a href="#features"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#EFF6FF] dark:bg-[#1E293B] hover:bg-[#DBEAFE] dark:hover:bg-[#334155] text-[#1D4ED8] dark:text-[#60A5FA] border border-[#2563EB] font-bold text-sm sm:text-base transition-colors">
+          <span>Explore Features</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Technical Capabilities Strip -->
+      <div class="max-w-2xl mx-auto pt-6 grid grid-cols-3 gap-4 border-t border-[#DBEAFE] dark:border-[#334155] text-xs sm:text-sm">
+        <div>
+          <p class="font-bold text-[#0F172A] dark:text-white">Formats</p>
+          <p class="text-[#64748B] dark:text-[#94A3B8] font-mono mt-0.5">.xlsx, .xls, .csv</p>
+        </div>
+        <div>
+          <p class="font-bold text-[#0F172A] dark:text-white">Live Sync</p>
+          <p class="text-[#64748B] dark:text-[#94A3B8] mt-0.5">Active Excel Sheet</p>
+        </div>
+        <div>
+          <p class="font-bold text-[#0F172A] dark:text-white">Safe Output</p>
+          <p class="text-[#64748B] dark:text-[#94A3B8] mt-0.5">Saves Repaired_ Copy</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. INTERACTIVE FEATURE EXPLORER (ALL 19 REAL FEATURES) -->
+  <section id="features" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <!-- Section Header -->
+      <div class="max-w-3xl">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA]">Complete Toolset</span>
+        <h2 class="mt-2 text-2xl sm:text-4xl font-extrabold text-[#0F172A] dark:text-white tracking-tight">
+          All 19 Built-In Cleaning &amp; Data Repair Pipelines
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-[#64748B] dark:text-[#94A3B8]">
+          Every option available inside <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-[#EFF6FF] dark:bg-[#1E293B] text-[#1D4ED8] dark:text-[#60A5FA] border border-[#DBEAFE] dark:border-[#334155]">EDC PRO v0.5</code>—documented transparently with exact column outputs and behavior.
+        </p>
+      </div>
+
+      <!-- Controls Bar: Tabs + Search Input -->
+      <div class="mt-8 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-[#1E293B] p-3 rounded-2xl border border-[#DBEAFE] dark:border-[#334155] shadow-sm">
+        <!-- Category Tabs -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-tab="all" class="feature-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-[#2563EB] text-white">
+            All Features (19)
+          </button>
+          <button type="button" data-tab="base" class="feature-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-[#EFF6FF] dark:bg-[#0F172A] text-[#1D4ED8] dark:text-[#60A5FA] hover:bg-[#DBEAFE] dark:hover:bg-[#334155]">
+            Base Formatting (10 Free)
+          </button>
+          <button type="button" data-tab="pro" class="feature-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-[#EFF6FF] dark:bg-[#0F172A] text-[#1D4ED8] dark:text-[#60A5FA] hover:bg-[#DBEAFE] dark:hover:bg-[#334155]">
+            Advanced Pipelines (9 PRO)
+          </button>
+        </div>
+
+        <!-- Search / Filter Input -->
+        <div class="relative w-full md:w-72">
+          <svg class="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <input id="feature-search" type="text" placeholder="Filter features (e.g., IQR, SQL, Dates)..."
+            class="w-full pl-9 pr-4 py-2 rounded-xl text-xs sm:text-sm bg-[#F8FAFC] dark:bg-[#0F172A] text-[#0F172A] dark:text-white placeholder-[#64748B] dark:placeholder-[#94A3B8] border border-[#DBEAFE] dark:border-[#334155] focus:outline-none focus:border-[#2563EB]" />
+        </div>
+      </div>
+
+      <!-- Features Grid -->
+      <div id="features-grid" class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="features-empty" class="hidden mt-8 text-center py-12 px-4 rounded-2xl bg-white dark:bg-[#1E293B] border border-[#DBEAFE] dark:border-[#334155]">
+        <p class="text-base font-bold text-[#0F172A] dark:text-white">No matching features found</p>
+        <p class="text-xs sm:text-sm text-[#64748B] dark:text-[#94A3B8] mt-1">Try searching for keywords like "Date", "Email", "SQL", "Phone", or "Outlier".</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. HONEST FREE VS PRO COMPARISON CARDS -->
+  <section id="pricing" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#1E293B]/40 border-y border-[#DBEAFE] dark:border-[#334155]">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA]">Simple Licensing</span>
+        <h2 class="mt-2 text-2xl sm:text-4xl font-extrabold text-[#0F172A] dark:text-white tracking-tight">
+          Free Trial vs. PRO Lifetime License
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-[#64748B] dark:text-[#94A3B8]">
+          Start cleaning spreadsheets immediately with all 10 Base Formatting Options free—upgrade once to unlock all 9 Advanced Pipelines permanently on your PC.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+        <!-- Free / Trial Card -->
+        <div class="rounded-2xl bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#DBEAFE] dark:border-[#334155] p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-lg bg-[#EFF6FF] dark:bg-[#0F172A] text-[#1D4ED8] dark:text-[#60A5FA] border border-[#DBEAFE] dark:border-[#334155] text-xs font-bold">
+                FREE / TRIAL VERSION
+              </span>
+              <span class="text-xs font-mono text-[#64748B] dark:text-[#94A3B8]">No Account Needed</span>
+            </div>
+
+            <h3 class="mt-5 text-2xl font-extrabold text-[#0F172A] dark:text-white">Base Formatting Suite</h3>
+            <p class="mt-2 text-sm text-[#64748B] dark:text-[#94A3B8]">
+              Essential everyday spreadsheet cleanup with zero time limits or row caps on base operations.
+            </p>
+
+            <ul class="mt-6 space-y-3 text-sm text-[#0F172A] dark:text-[#F8FAFC]">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-[#2563EB] font-bold">✓</span>
+                <span>Full access to all <strong>10 Base Formatting Options</strong> (Trim, Case, Duplicates, Dates, Numbers, Logs)</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-[#2563EB] font-bold">✓</span>
+                <span><strong>Live Excel Sync</strong> directly with your active Microsoft Excel workbook</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-[#2563EB] font-bold">✓</span>
+                <span>Full <strong>.xlsx, .xls &amp; .csv</strong> file reading and export support</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-[#2563EB] font-bold">✓</span>
+                <span>Built-in <strong>Light &amp; Dark Mode</strong> desktop interface</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-[#DBEAFE] dark:border-[#334155]">
+            <a href="https://github.com/ahmedEXE2013/EDC_0.5/releases/download/EDC/ExcelDataCorrectorPRO_Setup.exe"
+              download="ExcelDataCorrectorPRO_Setup.exe"
+              class="w-full inline-flex items-center justify-center px-5 py-3 rounded-xl bg-[#EFF6FF] dark:bg-[#0F172A] hover:bg-[#DBEAFE] dark:hover:bg-[#334155] text-[#1D4ED8] dark:text-[#60A5FA] border border-[#2563EB] font-bold text-sm transition-colors">
+              Download Free Version
+            </a>
+          </div>
+        </div>
+
+        <!-- PRO Version Card -->
+        <div class="rounded-2xl bg-white dark:bg-[#1E293B] border-2 border-[#2563EB] p-6 sm:p-8 shadow-xl flex flex-col justify-between relative">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-lg bg-[#2563EB] text-white text-xs font-bold">
+                PRO EDITION [UNLOCKED]
+              </span>
+              <span class="text-xs font-mono font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">One-Time Activation</span>
+            </div>
+
+            <h3 class="mt-5 text-2xl font-extrabold text-[#0F172A] dark:text-white">Hardware-Bound Lifetime License</h3>
+            <p class="mt-2 text-sm text-[#64748B] dark:text-[#94A3B8]">
+              Unlocks all 9 Advanced Pipelines permanently on your Windows machine via your unique 16-character Device ID.
+            </p>
+
+            <ul class="mt-6 space-y-3 text-sm text-[#0F172A] dark:text-[#F8FAFC]">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-[#2563EB] font-bold">✓</span>
+                <span>Everything in the <strong>Base Formatting Suite</strong></span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-[#2563EB] font-bold">✓</span>
+                <span>Unlocks all <strong>9 Advanced Pipelines</strong> (Bulk Merger, Email Validator, IQR Outliers, Smart Auto-Fill, SQL Exporter &amp; more)</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-[#2563EB] font-bold">✓</span>
+                <span><strong>Offline Hardware Activation</strong> — works without constant internet checks</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-[#2563EB] font-bold">✓</span>
+                <span>Saved in <code class="font-mono text-xs text-[#1D4ED8] dark:text-[#60A5FA]">%APPDATA%\ExcelDataCorrectorPro</code> so reinstalls stay activated</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-[#DBEAFE] dark:border-[#334155]">
+            <a href="#activate"
+              class="w-full inline-flex items-center justify-center px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm shadow-md transition-colors">
+              See How to Activate PRO
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. SIMPLE 3-STEP ACTIVATION & SUPPORT SECTION -->
+  <section id="activate" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA]">Activation &amp; Support</span>
+        <h2 class="mt-2 text-2xl sm:text-4xl font-extrabold text-[#0F172A] dark:text-white tracking-tight">
+          How to Activate Your PRO License in 3 Steps
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-[#64748B] dark:text-[#94A3B8]">
+          Each license key is cryptographically bound to your PC's unique hardware UUID for permanent offline activation.
+        </p>
+      </div>
+
+      <!-- 3 Steps Grid -->
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Step 1 -->
+        <div class="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#DBEAFE] dark:border-[#334155] p-6 shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-[#EFF6FF] dark:bg-[#0F172A] border border-[#DBEAFE] dark:border-[#334155] text-[#2563EB] dark:text-[#60A5FA] font-mono font-extrabold text-sm flex items-center justify-center">
+            01
+          </div>
+          <h3 class="mt-4 text-lg font-bold text-[#0F172A] dark:text-white">Copy Your Device ID</h3>
+          <p class="mt-2 text-sm text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
+            Open <strong>EDC PRO</strong>, navigate to the <strong>License Key</strong> tab in the sidebar, and click <strong>Copy Device ID</strong> to copy your unique 16-character hardware code.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#DBEAFE] dark:border-[#334155] p-6 shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-[#EFF6FF] dark:bg-[#0F172A] border border-[#DBEAFE] dark:border-[#334155] text-[#2563EB] dark:text-[#60A5FA] font-mono font-extrabold text-sm flex items-center justify-center">
+            02
+          </div>
+          <h3 class="mt-4 text-lg font-bold text-[#0F172A] dark:text-white">Send ID to Official Support</h3>
+          <p class="mt-2 text-sm text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
+            Email your 16-character Device ID along with your payment confirmation to <span class="font-mono text-xs text-[#1D4ED8] dark:text-[#60A5FA]">exceldatapro.1@gmail.com</span>.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#DBEAFE] dark:border-[#334155] p-6 shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-[#EFF6FF] dark:bg-[#0F172A] border border-[#DBEAFE] dark:border-[#334155] text-[#2563EB] dark:text-[#60A5FA] font-mono font-extrabold text-sm flex items-center justify-center">
+            03
+          </div>
+          <h3 class="mt-4 text-lg font-bold text-[#0F172A] dark:text-white">Unlock All PRO Pipelines</h3>
+          <p class="mt-2 text-sm text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
+            Paste your received Activation Code into the <strong>License Key</strong> field and click <strong>Verify &amp; Unlock Premium Features</strong> to enable all 9 PRO tools permanently.
+          </p>
+        </div>
+      </div>
+
+      <!-- Official Support Box (Matches Desktop App Support Page Box) -->
+      <div class="mt-10 rounded-2xl bg-[#EFF6FF] dark:bg-[#1E293B] border-2 border-[#2563EB] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wider text-[#1D4ED8] dark:text-[#60A5FA]">Official Support &amp; Licensing Desk</p>
+          <p class="mt-1 text-base sm:text-lg font-mono font-bold text-[#0F172A] dark:text-white select-all" id="support-email-text">
+            exceldatapro.1@gmail.com
+          </p>
+          <p class="mt-1 text-xs text-[#64748B] dark:text-[#94A3B8]">
+            For license activation keys, feature suggestions, or technical feedback.
+          </p>
+        </div>
+
+        <button id="copy-email-btn" type="button"
+          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm shadow-sm transition-colors shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+          </svg>
+          <span>Copy Support Email</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. DOWNLOAD CALLOUT & CLEAN FOOTER -->
+  <section id="download" class="py-14 px-4 sm:px-6 lg:px-8 bg-[#EFF6FF] dark:bg-[#1E293B] border-t border-[#DBEAFE] dark:border-[#334155]">
+    <div class="max-w-4xl mx-auto text-center">
+      <span class="inline-block px-3 py-1 rounded-full bg-white dark:bg-[#0F172A] border border-[#DBEAFE] dark:border-[#334155] text-[#1D4ED8] dark:text-[#60A5FA] font-mono text-xs font-bold">
+        Windows x64 • Standalone Installer
+      </span>
+      <h2 class="mt-4 text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-white">
+        Ready to Clean Your Spreadsheets Offline?
+      </h2>
+      <p class="mt-2.5 text-sm sm:text-base text-[#64748B] dark:text-[#94A3B8] max-w-xl mx-auto">
+        Download the Windows installer for Excel Data Corrector PRO v0.5. Includes Desktop &amp; Start Menu shortcuts and full support for .xlsx, .xls, and .csv files.
+      </p>
+
+      <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+        <a id="btn-download-setup"
+          href="https://github.com/ahmedEXE2013/EDC_0.5/releases/download/EDC/ExcelDataCorrectorPRO_Setup.exe"
+          download="ExcelDataCorrectorPRO_Setup.exe"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm sm:text-base shadow-md transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+          </svg>
+          <span>Download ExcelDataCorrectorPRO_Setup.exe (36 MB)</span>
+        </a>
+      </div>
+      <p class="mt-3 text-xs font-mono text-[#64748B] dark:text-[#94A3B8]">
+        Requires Windows 10 / Windows 11 (64-bit) • Microsoft Excel optional (required only for Live Excel Sync)
+      </p>
+    </div>
+  </section>
+
+  <footer class="bg-white dark:bg-[#0F172A] border-t border-[#DBEAFE] dark:border-[#334155] py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#64748B] dark:text-[#94A3B8]">
+      <p class="font-medium">© 2026 Excel Data Corrector PRO • Built by <span class="font-bold text-[#0F172A] dark:text-white">veloS</span></p>
+      <div class="flex items-center gap-4">
+        <a href="mailto:exceldatapro.1@gmail.com" class="font-mono text-[#1D4ED8] dark:text-[#60A5FA] hover:underline">
+          exceldatapro.1@gmail.com
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Application Logic -->
+  <script>
+    // --- 1. Toast Notification Helper (No alert()) ---
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3200);
+    }
+
+    // --- 2. Dark / Light Theme Toggle ---
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeLabel = document.getElementById('theme-label');
+    const htmlEl = document.documentElement;
+
+    function updateThemeLabel() {
+      const isDark = htmlEl.classList.contains('dark');
+      themeLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      updateThemeLabel();
+    });
+
+    // --- 3. All 19 Real Features Explorer (10 Base + 9 PRO) ---
+    const allFeatures = [
+      // 10 Base Formatting Options (Free)
+      {
+        tier: 'base',
+        name: 'Trim Spaces',
+        tag: 'FREE • BASE',
+        desc: 'Strips extra leading and trailing whitespaces across all text columns while preserving empty cells.'
+      },
+      {
+        tier: 'base',
+        name: 'Convert to UPPERCASE',
+        tag: 'FREE • BASE',
+        desc: 'Standardizes all string columns to ALL CAPITAL LETTERS for uniform database and report matching.'
+      },
+      {
+        tier: 'base',
+        name: 'Convert to lowercase',
+        tag: 'FREE • BASE',
+        desc: 'Converts text columns into consistent lowercase letters (UPPERCASE takes priority if both are selected).'
+      },
+      {
+        tier: 'base',
+        name: 'Remove Duplicates',
+        tag: 'FREE • BASE',
+        desc: 'Detects and deletes exact duplicate rows across the entire spreadsheet, logging the exact count removed.'
+      },
+      {
+        tier: 'base',
+        name: 'Clear Special Characters',
+        tag: 'FREE • BASE',
+        desc: 'Filters out noisy symbols while safely preserving letters, numbers, and essential punctuation (@, ., -, _, :, /, ,).'
+      },
+      {
+        tier: 'base',
+        name: 'Convert Text to Numbers',
+        tag: 'FREE • BASE',
+        desc: 'Casts numeric strings (such as prices with currency symbols or commas) into real floating-point numbers.'
+      },
+      {
+        tier: 'base',
+        name: 'Standardize Dates (YYYY-MM-DD)',
+        tag: 'FREE • BASE',
+        desc: 'Parses mixed date formats into ISO YYYY-MM-DD format while keeping unparseable entries intact instead of NaT.'
+      },
+      {
+        tier: 'base',
+        name: 'Merge Broken Rows',
+        tag: 'FREE • BASE',
+        desc: 'Applies forward-fill (ffill) down columns to bridge split rows and multi-line record gaps.'
+      },
+      {
+        tier: 'base',
+        name: 'Group by Phone Location',
+        tag: 'FREE • BASE',
+        desc: 'Detects country names from international calling codes (150+ countries) and sorts rows by country and number.'
+      },
+      {
+        tier: 'base',
+        name: 'Generate Operations Log (*_audit_log.xlsx)',
+        tag: 'FREE • BASE',
+        desc: 'Exports a timestamped audit trail workbook or live sheet recording every cleaning step executed.'
+      },
+
+      // 9 Advanced Pipelines (PRO)
+      {
+        tier: 'pro',
+        name: 'Bulk Folder Merger',
+        tag: 'PRO PIPELINE',
+        desc: 'Select a directory to automatically combine all .xlsx, .xls, and .csv files into one unified dataset before cleaning.'
+      },
+      {
+        tier: 'pro',
+        name: 'International Phone Fixer (*_Intl_Cleaned)',
+        tag: 'PRO PIPELINE',
+        desc: 'Normalizes phone columns by converting 00 or local leading zeros into clean + international prefixes in a new column.'
+      },
+      {
+        tier: 'pro',
+        name: 'Regex Data Extractor (*_Extracted_Email)',
+        tag: 'PRO PIPELINE',
+        desc: 'Scans unstructured text columns to extract hidden email addresses into dedicated *_Extracted_Email columns.'
+      },
+      {
+        tier: 'pro',
+        name: 'Email Validator Engine (*_Status)',
+        tag: 'PRO PIPELINE',
+        desc: 'Classifies every email row as VALID, SUSPICIOUS_DOMAIN, INVALID_STRUCTURE, or EMPTY in a new *_Status column.'
+      },
+      {
+        tier: 'pro',
+        name: 'Sensitive Data Anonymizer',
+        tag: 'PRO PIPELINE',
+        desc: 'Partially masks sensitive columns (name, secret, password, salary, ssn) such as A****Z before external sharing.'
+      },
+      {
+        tier: 'pro',
+        name: 'Advanced File Comparer (_In_Target_File)',
+        tag: 'PRO PIPELINE',
+        desc: 'Cross-checks the first column against a secondary Excel/CSV file and appends a True/False _In_Target_File column.'
+      },
+      {
+        tier: 'pro',
+        name: 'Outlier & Anomaly Detector (IQR Method)',
+        tag: 'PRO PIPELINE',
+        desc: 'Runs Interquartile Range statistical analysis on numeric columns and adds *_Outlier_Status (NORMAL / OUTLIER).'
+      },
+      {
+        tier: 'pro',
+        name: 'Smart Auto-Fill Feature (Median/Mode)',
+        tag: 'PRO PIPELINE',
+        desc: 'Imputes missing values using the column median for numeric fields and the most frequent value (mode) for text.'
+      },
+      {
+        tier: 'pro',
+        name: 'Direct Database Exporter (export_stream.sql)',
+        tag: 'PRO PIPELINE',
+        desc: 'Generates ready-to-run SQL INSERT INTO statements for the first 100 rows in export_stream.sql beside your output.'
+      }
+    ];
+
+    let activeTab = 'all';
+    let searchQuery = '';
+
+    const featuresGrid = document.getElementById('features-grid');
+    const featuresEmpty = document.getElementById('features-empty');
+    const searchInput = document.getElementById('feature-search');
+    const tabButtons = document.querySelectorAll('.feature-tab');
+
+    function renderFeatures() {
+      const filtered = allFeatures.filter(item => {
+        const matchesTab = activeTab === 'all' || item.tier === activeTab;
+        const q = searchQuery.toLowerCase().trim();
+        const matchesQuery = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return matchesTab && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        featuresGrid.innerHTML = '';
+        featuresEmpty.classList.remove('hidden');
+        return;
+      }
+
+      featuresEmpty.classList.add('hidden');
+      featuresGrid.innerHTML = filtered.map(feat => {
+        const isPro = feat.tier === 'pro';
+        const badgeClass = isPro
+          ? 'bg-[#2563EB] text-white'
+          : 'bg-[#EFF6FF] dark:bg-[#0F172A] text-[#1D4ED8] dark:text-[#60A5FA] border border-[#DBEAFE] dark:border-[#334155]';
+
+        return `
+          <article class="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#DBEAFE] dark:border-[#334155] p-5 shadow-sm hover:border-[#2563EB] transition-colors flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide ${badgeClass}">
+                  ${feat.tag}
+                </span>
+              </div>
+              <h3 class="mt-3 text-base font-bold text-[#0F172A] dark:text-white leading-snug">
+                ${feat.name}
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
+                ${feat.desc}
+              </p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.getAttribute('data-tab');
+        tabButtons.forEach(b => {
+          if (b === btn) {
+            b.className = 'feature-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-[#2563EB] text-white';
+          } else {
+            b.className = 'feature-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-[#EFF6FF] dark:bg-[#0F172A] text-[#1D4ED8] dark:text-[#60A5FA] hover:bg-[#DBEAFE] dark:hover:bg-[#334155]';
+          }
+        });
+        renderFeatures();
+      });
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderFeatures();
+    });
+
+    renderFeatures();
+
+    // --- 5. Copy Support Email Using document.execCommand('copy') ---
+    const copyEmailBtn = document.getElementById('copy-email-btn');
+    copyEmailBtn.addEventListener('click', () => {
+      const email = 'exceldatapro.1@gmail.com';
+      const tempInput = document.createElement('textarea');
+      tempInput.value = email;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied support email: exceldatapro.1@gmail.com');
+      } catch (err) {
+        showToast('Support email: exceldatapro.1@gmail.com');
+      }
+      document.body.removeChild(tempInput);
+    });
+  </script>
+</body>
+</html>
